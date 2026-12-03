@@ -2665,3 +2665,17 @@ body {
 @media (min-width: 1880px) {
   :root { --container: min(1560px, 84vw); }
 }
+
+/* ====== computador: cabeçalho compacto para a ferramenta caber na primeira tela */
+@media (min-width: 1100px) {
+  .section { padding-top: 28px; }
+  .section > .prose:first-child h2 { margin-bottom: 10px; }
+  .section > .prose:first-child > p { font-size: 16px; line-height: 1.55; margin-top: 0; margin-bottom: 0; }
+  .methods, .predictor { margin-top: 20px; }
+  .res-bar { margin-top: 24px; padding: 8px 0; }
+  .segmented--inline { display: flex; align-items: center; gap: 0; }
+  .segmented--inline legend { float: left; margin-right: 14px; padding: 0; }
+  .segmented--inline span { padding: 7px 16px; font-size: 14px; }
+  .lab { margin-top: 14px; }
+  .lab__side h3 { font-size: 18px; }
+}

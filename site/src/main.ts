@@ -239,6 +239,8 @@ async function main() {
   renderAll();
   onPage((p) => {
     if (p === "inicio") hero?.playIntro();
+    // ao abrir uma página, os gráficos recalculam a altura para caber na tela
+    requestAnimationFrame(() => state.redraws.forEach((f) => f()));
   });
   // os canvas desenham texto: redesenha quando a fonte terminar de carregar
   document.fonts?.ready.then(() => state.redraws.forEach((f) => f()));

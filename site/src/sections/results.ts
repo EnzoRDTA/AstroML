@@ -237,7 +237,7 @@ export function initResults(onPick: (i: number) => void) {
       y: RADIUS_AXIS,
       xs: p.mass,
       ys: p.radius,
-      height: (w) => (innerWidth < 900 ? Math.max(210, Math.min(w * 0.64, stableVH() * 0.32)) : Math.max(260, Math.min(w * 0.66, stableVH() - 320, 460))),
+      height: (w) => (innerWidth < 900 ? Math.max(210, Math.min(w * 0.64, stableVH() * 0.32)) : Math.max(260, Math.min(w * 0.66, stableVH() - (document.querySelector<HTMLElement>(".topbar")?.offsetHeight ?? 57) - 330, 480))),
       tooltip: (i) => planetTip(d, i),
       onClick: onPick,
       compactAxes: true,

@@ -1,6 +1,6 @@
 import type { Dataset } from "../data";
 import { t } from "../i18n";
-import { $, css, el, fmtFixed, fmtInt, reducedMotion, stableVH } from "../util";
+import { $, css, el, fmtFixed, fmtInt, reducedMotion, stableVH, docTop } from "../util";
 
 type Method = "transit" | "rv" | "micro" | "img";
 const METHOD_INDEX: Record<Method, number> = { transit: 0, rv: 1, micro: 2, img: 3 };
@@ -41,7 +41,7 @@ export function initMeasure() {
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const cw = canvas.clientWidth || 320;
     const base = heightFor(method, cw);
-    K = innerWidth >= 900 ? Math.max(0.62, Math.min(1, (stableVH() - (document.querySelector<HTMLElement>(".topbar")?.offsetHeight ?? 57) - 180) / base)) : 1;
+    K = innerWidth >= 900 ? Math.max(0.6, Math.min(1, (stableVH() - docTop(".methods__panel", 260) - 130) / base)) : 1;
     W = cw / K;
     H = base;
     canvas.style.height = `${Math.round(base * K)}px`;

@@ -2,7 +2,7 @@ import type { Dataset } from "../data";
 import { ckRadius, predictBroken, SOLAR } from "../data";
 import { t } from "../i18n";
 import { curveOverlay, labelOverlay, Scatter, type AxisSpec, type Overlay } from "../charts/scatter";
-import { css, el, fmt, fmtFixed, fmtInt, stableVH } from "../util";
+import { css, el, fmt, fmtFixed, fmtInt, stableVH, docTop } from "../util";
 import { REGIME_VARS, regimeAlpha, regimeLegend, regimeOf, type RegimeState } from "../charts/regimes";
 
 export const MASS_AXIS: AxisSpec = {
@@ -221,7 +221,7 @@ export function predictorChart(container: HTMLElement, d: Dataset) {
     y: RADIUS_AXIS,
     xs: p.mass,
     ys: p.radius,
-    height: (w) => (innerWidth < 900 ? Math.max(170, Math.min(w * 0.5, stableVH() * 0.24)) : Math.max(260, Math.min(w * 0.66, stableVH() - 300, 440))),
+    height: (w) => (innerWidth < 900 ? Math.max(170, Math.min(w * 0.5, stableVH() * 0.24)) : Math.max(260, Math.min(w * 0.66, stableVH() - docTop("#pred-chart") - 28, 480))),
     tooltip: (i) => planetTip(d, i),
     compactAxes: true,
   });

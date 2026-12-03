@@ -81,3 +81,10 @@ export function stableVH(): number {
   }
   return vhH;
 }
+
+/** Topo de um elemento na página (independe da rolagem). */
+export function docTop(sel: string, fallback = 300): number {
+  const e = document.querySelector<HTMLElement>(sel);
+  if (!e || !e.offsetParent) return fallback;
+  return e.getBoundingClientRect().top + scrollY;
+}
