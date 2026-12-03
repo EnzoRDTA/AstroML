@@ -2648,3 +2648,20 @@ body {
   .demo__text .facts dt { font-size: 12px; padding-top: 8px; }
   .demo__text .facts dd { font-size: 13px; padding-bottom: 6px; }
 }
+
+/* ====== telas largas: títulos centralizados e conteúdo usando a largura */
+@media (min-width: 1100px) {
+  .section > .prose:first-child {
+    max-width: 860px;
+    margin-left: auto;
+    margin-right: auto;
+    text-align: center;
+  }
+  .section > .prose:first-child > p { margin-left: auto; margin-right: auto; }
+}
+@media (min-width: 1440px) {
+  :root { --container: min(1360px, 88vw); }
+}
+@media (min-width: 1880px) {
+  :root { --container: min(1560px, 84vw); }
+}
