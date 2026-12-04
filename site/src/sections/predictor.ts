@@ -1,4 +1,4 @@
-import { ckRadius, predictBroken, regimeOf, SOLAR, type Dataset } from "../data";
+import { ckRadius, predictBroken, regimeOf, SOLAR, type BrokenFit, type Dataset } from "../data";
 import { t } from "../i18n";
 import { $, earthify, el, fmt, fmtFixed } from "../util";
 import { predictorChart } from "./diagrams";
@@ -85,7 +85,9 @@ export function initPredictor() {
     const unitS = dir === "mass" ? "M⊕" : "R⊕";
     const unitL = dir === "mass" ? t("pred.unitM") : t("pred.unitR");
     out.textContent = `${fmt(pred)} ${unitS}`;
-    rng.textContent = t("pred.range", { lo: fmt(pred / factor), hi: fmt(pred * factor), unit: unitL });
+    const f95 = factor ** 1.96;
+    rng.textContent = t("pred.where", { lo: fmt(pred / factor), hi: fmt(pred * factor), lo95: fmt(pred / f95), hi95: fmt(pred * f95), unit: unitL });
+    equation(fit, pred, unitS);
 
     const rows: [string, string][] = [[t("pred.factor"), t("pred.factorV", { v: fmtFixed(factor, 2) })]];
     const massForRegime = dir === "mass" ? pred : value;
@@ -102,8 +104,47 @@ export function initPredictor() {
       $("#pred-hint").textContent = t("pred.outside");
       $("#pred-hint").classList.add("is-error");
     }
-    chart.update(dir, value, pred, factor, preset);
+    const nNear = chart.update(dir, value, pred, factor, preset);
+    legendRow(nNear);
     earthify($("#prever"));
+  }
+
+  /** Mostra a equação do trecho da curva em que o valor informado cai. */
+  function equation(fit: BrokenFit, pred: number, unitOut: string) {
+    const x = Math.log10(value);
+    const seg = x <= fit.c1 ? 0 : x <= fit.c2 ? 1 : 2;
+    const b = fit.slopes[seg];
+    const a = predictBroken(fit, x) - b * x;
+    const k = 10 ** a;
+    const unitIn = dir === "mass" ? "R⊕" : "M⊕";
+    const nameIn = dir === "mass" ? t("pred.in.radius") : t("pred.in.mass");
+    const nameOut = dir === "mass" ? t("pred.in.mass") : t("pred.in.radius");
+    const symIn = dir === "mass" ? "R" : "M";
+    const symOut = dir === "mass" ? "M" : "R";
+    const q1 = `${fmt(10 ** fit.c1)} ${unitIn}`;
+    const q2 = `${fmt(10 ** fit.c2)} ${unitIn}`;
+    const span = seg === 0 ? t("pred.eq.spanA", { b: q1 }) : seg === 1 ? t("pred.eq.spanB", { a: q1, b: q2 }) : t("pred.eq.spanC", { a: q2 });
+    const kTxt = k >= 0.01 && k < 1000 ? fmtFixed(k, k < 1 ? 3 : 2) : k.toExponential(2).replace("e", "×10^").replace("+", "");
+    $("#pred-eq").replaceChildren(
+      el("p", { class: "pred-eq__h" }, t("pred.eq.h")),
+      el("p", {}, t("pred.eq.seg", { i: seg + 1, span })),
+      el("p", { class: "pred-eq__formula" }, `${symOut} = ${kTxt} × ${symIn}`, el("sup", {}, fmtFixed(b, 2))),
+      el("p", { class: "pred-eq__log" }, `log₁₀ ${symOut} = ${fmtFixed(a, 2)} + ${fmtFixed(b, 2)} × log₁₀ ${symIn}`),
+      el("p", {}, t("pred.eq.calc", { in: symIn, v: `${fmt(value)} ${unitIn}`, out: symOut, res: `${fmt(pred)} ${unitOut}` })),
+      el("p", { class: "pred-eq__note" }, t(dir === "mass" ? "pred.eq.double" : "pred.eq.doubleR", { in: nameIn, out: nameOut, x2: `${fmtFixed(2 ** b, 2)}×` })),
+    );
+  }
+
+  function legendRow(nNear: number) {
+    const key = (cls: string, label: string) => el("span", { class: `key ${cls}` }, el("i", { class: "key__mark" }), el("span", {}, label));
+    $("#pred-legend").replaceChildren(
+      key("key--points", t("pred.leg.points")),
+      key("key--near", t("pred.leg.near", { in: dir === "mass" ? t("pred.in.radius") : t("pred.in.mass"), n: nNear })),
+      key("key--curve", t("pred.leg.curve")),
+      key("key--band68", t("pred.leg.band68")),
+      key("key--band95", t("pred.leg.band95")),
+      key("key--you", t("pred.leg.you")),
+    );
   }
 
   function setValue(v: number, fromSliderInput = false) {

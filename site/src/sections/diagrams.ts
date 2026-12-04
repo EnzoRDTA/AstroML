@@ -221,70 +221,129 @@ export function predictorChart(container: HTMLElement, d: Dataset) {
     y: RADIUS_AXIS,
     xs: p.mass,
     ys: p.radius,
-    height: (w) => (innerWidth < 900 ? Math.max(170, Math.min(w * 0.5, stableVH() * 0.24)) : Math.max(260, Math.min(w * 0.66, stableVH() - docTop("#pred-chart") - 28, 480))),
+    height: (w) => (innerWidth < 900 ? Math.max(170, Math.min(w * 0.5, stableVH() * 0.24)) : Math.max(260, Math.min(w * 0.66, stableVH() - docTop("#pred-chart") - 60, 480))),
     tooltip: (i) => planetTip(d, i),
     compactAxes: true,
   });
   sc.setStyle((i) => ({ color: p.clean[i] ? css("--measured") : null, alpha: 0.35, r: 1.6 }), false);
 
-  function update(dir: "mass" | "radius", input: number, pred: number, factor: number, solarKey: string | null) {
+  function update(dir: "mass" | "radius", input: number, pred: number, factor: number, solarKey: string | null): number {
     const fits = d.models.fits;
-    const model = curveOverlay(
-      dir === "radius"
-        ? (m) => 10 ** predictBroken(fits.radius_from_mass.m3, Math.log10(m))
-        : (m) => m,
-      [0.06, 9000],
-      css("--dust"),
-      2,
-    );
-    // na direção massa ~ raio a curva é desenhada no espaço (raio -> massa)
-    const massCurve: Overlay = (ctx, sx, sy) => {
+    const f95 = factor ** 1.96;
+    // planetas reais com o valor informado parecido (±10%): mostram a dispersão de verdade
+    const src = dir === "mass" ? p.radius : p.mass;
+    const lx = Math.log10(input);
+    const near = (i: number) => p.clean[i] === 1 && Math.abs(Math.log10(src[i]) - lx) <= 0.0414;
+    let nNear = 0;
+    for (let i = 0; i < src.length; i++) if (near(i)) nNear++;
+
+    const curve: Overlay = (ctx, sx, sy) => {
       ctx.strokeStyle = css("--dust");
       ctx.lineWidth = 2;
       ctx.beginPath();
-      const f = fits.mass_from_radius.m3;
-      for (let k = 0; k <= 200; k++) {
-        const r = 0.35 * Math.pow(16 / 0.35, k / 200);
-        const m = 10 ** predictBroken(f, Math.log10(r));
-        const px = sx(m);
-        const py = sy(r);
-        if (k === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
+      if (dir === "mass") {
+        const f = fits.mass_from_radius.m3;
+        for (let k = 0; k <= 200; k++) {
+          const r = 0.35 * Math.pow(21 / 0.35, k / 200);
+          const px = sx(10 ** predictBroken(f, Math.log10(r)));
+          const py = sy(r);
+          if (k === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+      } else {
+        const f = fits.radius_from_mass.m3;
+        for (let k = 0; k <= 200; k++) {
+          const m = 0.06 * Math.pow(9000 / 0.06, k / 200);
+          const px = sx(m);
+          const py = sy(10 ** predictBroken(f, Math.log10(m)));
+          if (k === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
       }
       ctx.stroke();
     };
     const band: Overlay = (ctx, sx, sy) => {
-      ctx.fillStyle = css("--band");
+      const [x0, x1] = sx.range();
+      const [y1, y0] = sy.range();
+      const acc = css("--accent");
+      // guias tracejadas: do valor informado até a curva e da curva até o eixo do resultado
+      const gx = dir === "mass" ? sx(pred) : sx(input);
+      const gy = dir === "mass" ? sy(input) : sy(pred);
+      ctx.save();
+      ctx.setLineDash([4, 4]);
       ctx.strokeStyle = css("--star");
-      ctx.lineWidth = 2;
+      ctx.globalAlpha = 0.55;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(x0, gy);
+      ctx.lineTo(gx, gy);
+      ctx.moveTo(gx, gy);
+      ctx.lineTo(gx, y1);
+      ctx.stroke();
+      ctx.restore();
+      // faixas: 19 em 20 (clara) e 2 em 3 (escura)
+      const lo95 = pred / f95, hi95 = pred * f95, lo = pred / factor, hi = pred * factor;
+      ctx.fillStyle = acc;
       if (dir === "mass") {
-        const lo = pred / factor;
-        const hi = pred * factor;
         const y = sy(input);
-        ctx.fillRect(sx(lo), y - 7, sx(hi) - sx(lo), 14);
-        ctx.beginPath();
-        ctx.moveTo(sx(lo), y);
-        ctx.lineTo(sx(hi), y);
-        ctx.stroke();
-        dot(ctx, sx(pred), y);
+        ctx.globalAlpha = 0.16;
+        ctx.fillRect(sx(lo95), y - 10, sx(hi95) - sx(lo95), 20);
+        ctx.globalAlpha = 0.38;
+        ctx.fillRect(sx(lo), y - 10, sx(hi) - sx(lo), 20);
       } else {
-        const lo = pred / factor;
-        const hi = pred * factor;
         const x = sx(input);
-        ctx.fillRect(x - 7, sy(hi), 14, sy(lo) - sy(hi));
-        ctx.beginPath();
-        ctx.moveTo(x, sy(lo));
-        ctx.lineTo(x, sy(hi));
-        ctx.stroke();
-        dot(ctx, x, sy(pred));
+        ctx.globalAlpha = 0.16;
+        ctx.fillRect(x - 10, sy(hi95), 20, sy(lo95) - sy(hi95));
+        ctx.globalAlpha = 0.38;
+        ctx.fillRect(x - 10, sy(hi), 20, sy(lo) - sy(hi));
       }
+      ctx.globalAlpha = 1;
+      dot(ctx, gx, gy);
+      // rótulos nos eixos: o que foi informado e o que foi previsto
+      ctx.font = `600 12px "Archivo Variable", system-ui, sans-serif`;
+      // rótulo com número e unidade (a unidade menor, para o ⊕ não ficar gigante)
+      const tag = (num: string, unit: string, x: number, y: number, align: "left" | "center") => {
+        ctx.textBaseline = "alphabetic";
+        ctx.textAlign = "left";
+        ctx.font = `600 12px "Archivo Variable", system-ui, sans-serif`;
+        const wn = ctx.measureText(num + " ").width;
+        ctx.font = `600 9px "Archivo Variable", system-ui, sans-serif`;
+        const wu = ctx.measureText(unit).width;
+        const w = wn + wu;
+        const bx = align === "left" ? x : x - w / 2;
+        ctx.fillStyle = css("--void");
+        ctx.globalAlpha = 0.85;
+        ctx.fillRect(bx - 4, y - 13, w + 8, 18);
+        ctx.globalAlpha = 1;
+        ctx.fillStyle = css("--star");
+        ctx.font = `600 12px "Archivo Variable", system-ui, sans-serif`;
+        ctx.fillText(num, bx, y);
+        ctx.font = `600 9px "Archivo Variable", system-ui, sans-serif`;
+        ctx.fillText(unit, bx + wn, y);
+      };
+      const uIn = dir === "mass" ? "R⊕" : "M⊕";
+      const uOut = dir === "mass" ? "M⊕" : "R⊕";
+      if (dir === "mass") {
+        tag(fmt(input), uIn, x0 + 6, gy - 6, "left");
+        tag(fmt(pred), uOut, Math.min(Math.max(gx, x0 + 40), x1 - 40), y1 - 6, "center");
+      } else {
+        tag(fmt(input), uIn, Math.min(Math.max(gx, x0 + 40), x1 - 40), y1 - 6, "center");
+        tag(fmt(pred), uOut, x0 + 6, gy - 6, "left");
+      }
+      void y0;
     };
-    const overlays: Overlay[] = [dir === "radius" ? model : massCurve, band];
+    const overlays: Overlay[] = [curve, band];
     if (solarKey && solarKey in SOLAR) {
       const s = SOLAR[solarKey as keyof typeof SOLAR];
       overlays.push(labelOverlay([{ x: s.mass, y: s.radius, label: () => t(`planet.${solarKey}`) }]));
     }
-    sc.setStyle((i) => ({ color: p.clean[i] ? css("--measured") : null, alpha: 0.35, r: 1.6 }), false, overlays);
+    const hi = css("--star");
+    sc.setStyle(
+      (i) => (near(i) ? { color: hi, alpha: 0.95, r: 2.6 } : { color: p.clean[i] ? css("--measured") : null, alpha: 0.28, r: 1.6 }),
+      false,
+      overlays,
+    );
+    return nNear;
   }
   return { update, redraw: () => sc.redraw() };
 }

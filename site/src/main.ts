@@ -11,6 +11,7 @@ import { initExplorer } from "./sections/explorer";
 import { initResults } from "./sections/results";
 import { currentPage, initRouter, onPage, refreshRouterText } from "./router";
 import { initSky } from "./sky";
+import { initTerms, linkTerms, renderGlossary } from "./terms";
 
 initSky();
 
@@ -142,6 +143,7 @@ function renderAll() {
   applyStatic();
   refreshRouterText();
   datasetOptions();
+  renderGlossary();
 
   $("#hero-chart").replaceChildren();
   hero = heroChart($("#hero-chart"), d, (i) => explorer.open(i));
@@ -245,6 +247,8 @@ async function main() {
   // os canvas desenham texto: redesenha quando a fonte terminar de carregar
   document.fonts?.ready.then(() => state.redraws.forEach((f) => f()));
   initStoryObserver();
+  initTerms();
+  linkTerms();
 
   ($("#dataset") as HTMLSelectElement).addEventListener("change", async (e) => {
     const label = (e.target as HTMLSelectElement).value as DatasetLabel;

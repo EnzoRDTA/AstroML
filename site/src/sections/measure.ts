@@ -410,6 +410,8 @@ export function initMeasure() {
     const first = n ? n.years.find((_, k) => n.counts[key][k] > 0) : undefined;
     $("#demo-title").textContent = t(TITLE_KEY[method]);
     $("#demo-body").innerHTML = t(BODY_KEY[method]); // texto do próprio site (i18n), sem dados externos
+    $("#demo-see").replaceChildren(el("strong", {}, `${t("methods.see")}: `), t(`m.${method}.see`));
+    $("#demo-calc").replaceChildren(el("strong", {}, t("methods.calc")), el("p", {}, t(`m.${method}.calc`)));
     $("#demo-facts").replaceChildren(
       el("dt", {}, t("methods.measures")),
       el("dd", {}, t(`m.${method}.measures`)),

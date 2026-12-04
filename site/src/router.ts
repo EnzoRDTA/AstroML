@@ -1,7 +1,7 @@
 import { t } from "./i18n";
 import { el, reducedMotion } from "./util";
 
-export const PAGES = ["inicio", "medir", "dados", "prever", "resultados", "explorar", "fontes", "sobre"] as const;
+export const PAGES = ["inicio", "medir", "dados", "prever", "resultados", "explorar", "glossario", "fontes", "sobre"] as const;
 export type Page = (typeof PAGES)[number];
 
 const TITLE_KEY: Record<Page, string> = {
@@ -11,6 +11,7 @@ const TITLE_KEY: Record<Page, string> = {
   prever: "nav.predict",
   resultados: "nav.results",
   explorar: "nav.explore",
+  glossario: "nav.glossary",
   fontes: "nav.sources",
   sobre: "nav.about",
 };
@@ -24,6 +25,7 @@ const LEGACY: Record<string, Page> = {
   prever: "prever",
   resultados: "resultados",
   explorar: "explorar",
+  glossario: "glossario",
   fontes: "fontes",
   sobre: "sobre",
 };
