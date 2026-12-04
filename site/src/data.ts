@@ -76,6 +76,7 @@ export interface Discoveries {
   methods: string[];
   years: number[];
   counts: Record<string, number[]>;
+  totals_by_method?: Record<string, number>;
 }
 
 export interface Paper {

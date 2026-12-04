@@ -2796,3 +2796,22 @@ body {
   .pred-legend { display: none; }
   .chart-read--mob { display: block; }
 }
+
+/* outros métodos de descoberta, em texto */
+.methods-other {
+  margin-top: 14px;
+  padding: 12px 14px;
+  background: var(--deep-a);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+}
+.methods-other:empty { display: none; }
+.methods-other__h { margin: 0 0 2px; font-size: 14px; font-weight: 600; color: var(--star); }
+.methods-other__p { margin: 0 0 8px; font-size: 12.5px; color: var(--dust); }
+.methods-other ul { list-style: none; margin: 0; padding: 0; }
+.methods-other li { padding: 6px 0; border-top: 1px solid var(--rule); }
+.methods-other__row { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; color: var(--star); }
+.methods-other__row b { font-weight: 600; }
+.methods-other__row span { color: var(--dust); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.methods-other__desc { display: block; font-size: 12px; line-height: 1.45; color: var(--dust); margin-top: 2px; }
+@media (max-width: 900px) { .methods-other { order: 6; } }

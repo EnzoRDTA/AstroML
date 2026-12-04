@@ -149,6 +149,29 @@ export function storyChart(container: HTMLElement, legend: HTMLElement, d: Datas
   return { go, redraw: () => { sc.redraw(); renderLegend(); } };
 }
 
+/** R² da reta log(massa) ~ log(raio): só medidos ou com os calculados (sem controversos). */
+function r2(d: Dataset, clean: boolean) {
+  const p = d.planets;
+  const xs: number[] = [];
+  const ys: number[] = [];
+  for (let i = 0; i < p.mass.length; i++) {
+    if (clean ? !p.clean[i] : p.controversial[i]) continue;
+    if (!(p.mass[i] > 0 && p.radius[i] > 0)) continue;
+    xs.push(Math.log10(p.radius[i]));
+    ys.push(Math.log10(p.mass[i]));
+  }
+  const n = xs.length;
+  const mx = xs.reduce((a, b) => a + b, 0) / n;
+  const my = ys.reduce((a, b) => a + b, 0) / n;
+  let sxy = 0, sxx = 0, syy = 0;
+  for (let i = 0; i < n; i++) {
+    sxy += (xs[i] - mx) * (ys[i] - my);
+    sxx += (xs[i] - mx) ** 2;
+    syy += (ys[i] - my) ** 2;
+  }
+  return (sxy * sxy) / (sxx * syy);
+}
+
 export function storyVars(d: Dataset) {
   const a = d.audit;
   const calcPlanets = d.planets.mass_calc.reduce((s, v, i) => s + (v || d.planets.radius_calc[i] ? 1 : 0), 0);
@@ -158,7 +181,7 @@ export function storyVars(d: Dataset) {
     0: { n: fmtInt(d.n) },
     1: { n: fmtInt(calcPlanets), pm: fmtFixed(a.mass.pct, 1), pr: fmtFixed(a.radius.pct, 1) },
     2: { dc: fmtFixed(devCalc, 2), dm: fmtFixed(devMeas, 0) },
-    3: {},
+    3: { r2c: fmtFixed(r2(d, true), 2), r2n: fmtFixed(r2(d, false), 2) },
     4: { n: fmtInt(d.models.n_clean), s: fmtInt(d.models.n_stars) },
   } as Record<number, Record<string, string>>;
 }

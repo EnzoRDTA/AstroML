@@ -481,8 +481,42 @@ export function initMeasure() {
         return b;
       }),
     );
-    const others = n ? n.counts[n.methods[4]].reduce((x, y) => x + y, 0) : 0;
-    $("#methods-note").textContent = t("methods.note", { n: fmtInt(others) });
+    $("#methods-note").textContent = t("methods.note");
+    otherMethods();
+  }
+
+  /** Métodos sem animação: listados em texto, com quantidade e porcentagem da base escolhida. */
+  function otherMethods() {
+    const box = $("#methods-other");
+    const tot = d?.discoveries.totals_by_method;
+    if (!tot) return box.replaceChildren();
+    const main = new Set(["Transit", "Radial Velocity", "Microlensing", "Imaging"]);
+    const all = Object.values(tot).reduce((a, b) => a + b, 0);
+    const rest = Object.entries(tot)
+      .filter(([k]) => !main.has(k))
+      .sort((a, b) => b[1] - a[1]);
+    const sum = rest.reduce((a, [, v]) => a + v, 0);
+    if (!rest.length) return box.replaceChildren();
+    const pct = (v: number) => fmtFixed((100 * v) / all, v / all < 0.001 ? 2 : 1);
+    box.replaceChildren(
+      el("p", { class: "methods-other__h" }, t("methods.other.h")),
+      el("p", { class: "methods-other__p" }, t("methods.other.p", { n: fmtInt(sum), pct: pct(sum) })),
+      el(
+        "ul",
+        {},
+        ...rest.map(([k, v]) => {
+          const key = `dm.${k}`;
+          const tr = t(key);
+          const [name, desc] = tr === key ? [k, ""] : tr.split("|");
+          return el(
+            "li",
+            {},
+            el("span", { class: "methods-other__row" }, el("b", {}, name), el("span", {}, `${fmtInt(v)} (${pct(v)}%)`)),
+            desc ? el("span", { class: "methods-other__desc" }, desc) : "",
+          );
+        }),
+      ),
+    );
   }
 
   // no celular, deslizar sobre a demonstração troca de método
