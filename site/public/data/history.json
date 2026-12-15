@@ -75,5 +75,12 @@
   "mass_calc_pct": 47.1,
   "radius_calc_pct": 24.1,
   "n_clean": 1594
+ },
+ {
+  "date": "2026-12-15",
+  "n_planets": 6477,
+  "mass_calc_pct": 47.1,
+  "radius_calc_pct": 24.1,
+  "n_clean": 1594
  }
 ]
